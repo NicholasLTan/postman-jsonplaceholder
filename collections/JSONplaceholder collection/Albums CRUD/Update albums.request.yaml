@@ -1,0 +1,77 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/albums/{{albumId}}
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "userId": 6,
+        "id": 111,
+        "title": "magni accusantium labore et id quis provident"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Update request returns success status', function () {
+          pm.expect(pm.response.code).to.be.oneOf([
+              200,
+              201
+          ]);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response body is valid JSON object when body exists', function () {
+          const responseText = pm.response.text().trim();
+          if (responseText) {
+              const jsonData = pm.response.json();
+              pm.expect(jsonData).to.be.an('object');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response preserves targeted resource id when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const album = pm.response.json();
+          if (Object.prototype.hasOwnProperty.call(album, 'id')) {
+              pm.expect(String(album.id)).to.equal((pm.variables.get('albumId')));
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response echoes changed fields when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const jsonData = pm.response.json();
+          const requestBody = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw) : null;
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'userId') && Object.prototype.hasOwnProperty.call(jsonData, 'userId')) {
+              pm.expect(jsonData.userId).to.eql(requestBody.userId);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'title') && Object.prototype.hasOwnProperty.call(jsonData, 'title')) {
+              pm.expect(jsonData.title).to.eql(requestBody.title);
+          }
+      })
+    language: text/javascript
+order: 5000

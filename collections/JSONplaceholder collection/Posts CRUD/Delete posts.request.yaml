@@ -1,0 +1,58 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/posts/201
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Delete request returns success status', function () {
+          pm.expect(pm.response.code).to.be.oneOf([
+              200,
+              202,
+              204
+          ]);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Delete response is empty or JSON', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(pm.response.code).to.be.oneOf([
+                  200,
+                  202,
+                  204
+              ]);
+              return;
+          }
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          }
+          const jsonData = pm.response.json();
+          pm.expect(jsonData).to.satisfy(function (value) {
+              return typeof value === 'object' && value !== null;
+          });
+      })
+
+      pm.test('Delete response represents successful deletion behavior', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const jsonData = pm.response.json();
+          const keys = Object.keys(jsonData);
+          const hasSuccessSignal = [
+              'success',
+              'deleted',
+              'message',
+              'status'
+          ].some(function (key) {
+              return Object.prototype.hasOwnProperty.call(jsonData, key);
+          });
+          pm.expect(hasSuccessSignal || keys.length === 0 || Object.prototype.hasOwnProperty.call(jsonData, 'id')).to.be.true;
+      })
+    language: text/javascript
+order: 6000

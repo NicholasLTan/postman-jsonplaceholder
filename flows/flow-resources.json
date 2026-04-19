@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "flows": {
+    "6a871b98-076c-4e5b-88e5-95596296b0a2": {
+      "path": "postman/flows/New flow.flow",
+      "dependencies": []
+    }
+  }
+}

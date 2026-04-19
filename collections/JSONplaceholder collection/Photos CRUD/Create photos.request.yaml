@@ -1,0 +1,77 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/photos
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    { 
+            "userId": 5,
+            "id": 46,
+            "title": "insert latin here"
+      }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Create request returns success status', function () {
+          pm.expect(pm.response.code).to.be.oneOf([
+              200,
+              201
+          ]);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Create response body is valid JSON object when body exists', function () {
+          const responseText = pm.response.text().trim();
+          if (responseText) {
+              const jsonData = pm.response.json();
+              pm.expect(jsonData).to.be.an('object');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Create response echoes key post fields when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const jsonData = pm.response.json();
+          const requestBody = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw) : null;
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'title') && Object.prototype.hasOwnProperty.call(jsonData, 'title')) {
+              pm.expect(jsonData.title).to.eql(requestBody.title);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'body') && Object.prototype.hasOwnProperty.call(jsonData, 'body')) {
+              pm.expect(jsonData.body).to.eql(requestBody.body);
+          }
+      })
+
+      pm.test('Create response contains an identifier or success payload', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(pm.response.code).to.be.oneOf([
+                  200,
+                  201
+              ]);
+              return;
+          }
+          const jsonData = pm.response.json();
+          const hasId = Object.prototype.hasOwnProperty.call(jsonData, 'id');
+          pm.expect(hasId || Object.keys(jsonData).length > 0).to.be.true;
+      })
+    language: text/javascript
+order: 1000

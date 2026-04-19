@@ -1,0 +1,110 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/users
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    { 
+             "id": 3,
+            "name": "Clementine Bauch",
+            "username": "Samantha",
+            "email": "Nathan@yesenia.net",
+            "address": {
+                "street": "Douglas Extension",
+                "suite": "Suite 847",
+                "city": "McKenziehaven",
+                "zipcode": "59590-4157",
+                "geo": {
+                    "lat": "-68.6102",
+                    "lng": "-47.0653"
+                }
+            },
+            "phone": "1-463-123-4447",
+            "website": "ramiro.info",
+            "company": {
+                "name": "Romaguera-Jacobson",
+                "catchPhrase": "Face to face bifurcated interface",
+                "bs": "e-enable strategic applications"
+            }
+      }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Create request returns success status', function () {
+          pm.expect(pm.response.code).to.be.oneOf([
+              200,
+              201
+          ]);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Create response body is valid JSON object when body exists', function () {
+          const responseText = pm.response.text().trim();
+          if (responseText) {
+              const jsonData = pm.response.json();
+              pm.expect(jsonData).to.be.an('object');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Create response echoes key user fields when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const jsonData = pm.response.json();
+          const requestBody = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw) : null;
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'name') && Object.prototype.hasOwnProperty.call(jsonData, 'name')) {
+              pm.expect(jsonData.name).to.eql(requestBody.name);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'username') && Object.prototype.hasOwnProperty.call(jsonData, 'username')) {
+              pm.expect(jsonData.username).to.eql(requestBody.username);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'email') && Object.prototype.hasOwnProperty.call(jsonData, 'email')) {
+              pm.expect(jsonData.email).to.eql(requestBody.email);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'address') && Object.prototype.hasOwnProperty.call(jsonData, 'address')) {
+              pm.expect(jsonData.address).to.eql(requestBody.address);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'phone') && Object.prototype.hasOwnProperty.call(jsonData, 'phone')) {
+              pm.expect(jsonData.phone).to.eql(requestBody.phone);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'website') && Object.prototype.hasOwnProperty.call(jsonData, 'website')) {
+              pm.expect(jsonData.website).to.eql(requestBody.website);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'company') && Object.prototype.hasOwnProperty.call(jsonData, 'company')) {
+              pm.expect(jsonData.company).to.eql(requestBody.company);
+          }
+      })
+
+      pm.test('Create response contains an identifier or success payload', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(pm.response.code).to.be.oneOf([
+                  200,
+                  201
+              ]);
+              return;
+          }
+          const jsonData = pm.response.json();
+          const hasId = Object.prototype.hasOwnProperty.call(jsonData, 'id');
+          pm.expect(hasId || Object.keys(jsonData).length > 0).to.be.true;
+      })
+    language: text/javascript
+order: 1000

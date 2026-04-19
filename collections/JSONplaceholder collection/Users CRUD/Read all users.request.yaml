@@ -1,0 +1,60 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/users
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Response body is a JSON array', function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData).to.be.an('array');
+      })
+
+      pm.test('Posts array is not empty', function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.length).to.be.above(0);
+      })
+
+      pm.test('Each returned user has object shape', function () {
+          const users = pm.response.json();
+          users.forEach(function (user) {
+              pm.expect(user).to.have.property('id').that.is.a('number');
+              pm.expect(user).to.have.property('name').that.is.a('string');
+              pm.expect(user).to.have.property('username').that.is.a('string');
+              pm.expect(user).to.have.property('email').that.is.a('string');
+              pm.expect(user).to.have.property('phone').that.is.a('string');
+              pm.expect(user).to.have.property('website').that.is.a('string');
+
+              pm.expect(user).to.have.property('address').that.is.an('object');
+              pm.expect(user.address).to.have.property('street').that.is.a('string');
+              pm.expect(user.address).to.have.property('suite').that.is.a('string');
+              pm.expect(user.address).to.have.property('city').that.is.a('string');
+              pm.expect(user.address).to.have.property('zipcode').that.is.a('string');
+              pm.expect(user.address).to.have.property('geo').that.is.an('object');
+              pm.expect(user.address.geo).to.have.property('lat').that.is.a('string');
+              pm.expect(user.address.geo).to.have.property('lng').that.is.a('string');
+
+              pm.expect(user).to.have.property('company').that.is.an('object');
+              pm.expect(user.company).to.have.property('name').that.is.a('string');
+              pm.expect(user.company).to.have.property('catchPhrase').that.is.a('string');
+              pm.expect(user.company).to.have.property('bs').that.is.a('string');
+          })
+      })
+    language: text/javascript
+order: 3000

@@ -1,0 +1,29 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/comments/501
+method: GET
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test('Status code is 404', function () {
+          pm.response.to.have.status(404);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Response body is a JSON object', function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData).to.be.an('object');
+      })
+    language: text/javascript
+order: 2000

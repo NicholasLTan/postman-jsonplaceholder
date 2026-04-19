@@ -1,0 +1,44 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/users/{{userNum}}/albums
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Response body is a JSON array', function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData).to.be.an('array');
+      })
+
+      pm.test('Posts array is not empty', function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.length).to.be.above(0);
+      })
+
+      pm.test('Each returned album has object shape', function () {
+          const albums = pm.response.json();
+          albums.forEach(function (album) {
+              pm.expect(album).to.have.property('userId').that.is.a('number');
+              pm.expect(album.userId).to.equal(parseInt(pm.variables.get('userNum')));
+              pm.expect(album).to.have.property('id').that.is.a('number');
+              pm.expect(album).to.have.property('title').that.is.a('string');
+      })
+      })
+    language: text/javascript
+order: 3000

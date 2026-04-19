@@ -1,0 +1,85 @@
+$kind: http-request
+url: https://jsonplaceholder.typicode.com/photos/{{photoId}}
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+            "albumId": 12,
+            "id": 552,
+            "title": "Nick put update photo",
+            "url": "https://www.linkedin.com/in/nicholas-tan-52bb8816/",
+            "thumbnailUrl": "https://www.linkedin.com/in/nicholas-tan-52bb8816/"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Update request returns success status', function () {
+          pm.expect(pm.response.code).to.be.oneOf([
+              200,
+              201
+          ]);
+      })
+
+      pm.test('Response time is under 2000ms', function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      })
+
+      pm.test('Content-Type indicates JSON when provided', function () {
+          const contentType = pm.response.headers.get('Content-Type');
+          if (contentType) {
+              pm.expect(contentType.toLowerCase()).to.include('json');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response body is valid JSON object when body exists', function () {
+          const responseText = pm.response.text().trim();
+          if (responseText) {
+              const jsonData = pm.response.json();
+              pm.expect(jsonData).to.be.an('object');
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response preserves targeted resource id when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const photo = pm.response.json();
+          if (Object.prototype.hasOwnProperty.call(photo, 'id')) {
+              pm.expect(String(photo.id)).to.equal((pm.variables.get('photoId')));
+          } else {
+              pm.expect(true).to.be.true;
+          }
+      })
+
+      pm.test('Update response echoes changed fields when present', function () {
+          const responseText = pm.response.text().trim();
+          if (!responseText) {
+              pm.expect(true).to.be.true;
+              return;
+          }
+          const jsonData = pm.response.json();
+          const requestBody = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw) : null;
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'albumId') && Object.prototype.hasOwnProperty.call(jsonData, 'albumId')) {
+              pm.expect(jsonData.albumId).to.eql(requestBody.albumId);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'title') && Object.prototype.hasOwnProperty.call(jsonData, 'title')) {
+              pm.expect(jsonData.title).to.eql(requestBody.title);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'url') && Object.prototype.hasOwnProperty.call(jsonData, 'url')) {
+              pm.expect(jsonData.url).to.eql(requestBody.url);
+          }
+          if (requestBody && Object.prototype.hasOwnProperty.call(requestBody, 'thumbnailUrl') && Object.prototype.hasOwnProperty.call(jsonData, 'thumbnailUrl')) {
+              pm.expect(jsonData.thumbnailUrl).to.eql(requestBody.thumbnailUrl);
+          }
+      })
+    language: text/javascript
+order: 5000
