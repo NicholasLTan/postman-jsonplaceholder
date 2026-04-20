@@ -1,2 +1,29 @@
 name: Globals
-values: []
+values:
+  - key: userNum
+    value: ''
+    enabled: true
+  - key: postId
+    value: ''
+    enabled: true
+  - key: postNum
+    value: ''
+    enabled: true
+  - key: commentId
+    value: ''
+    enabled: true
+  - key: userId
+    value: ''
+    enabled: true
+  - key: albumId
+    value: ''
+    enabled: true
+  - key: albumNum
+    value: ''
+    enabled: true
+  - key: photoId
+    value: ''
+    enabled: true
+  - key: todoId
+    value: ''
+    enabled: true
